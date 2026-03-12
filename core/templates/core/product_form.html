@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ action }} Product — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-content" style="max-width:700px;">
+  <a href="{% url 'farmer_dashboard' %}" style="color:var(--green-mid);text-decoration:none;">← Back to Dashboard</a>
+  <div class="card" style="margin-top:1.5rem;padding:2rem;">
+    <h2 style="color:var(--green-dark);margin-bottom:1.5rem;">{{ action }} Product</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Product Name</label>
+          {{ form.name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unit</label>
+          {{ form.unit }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (₹ per unit)</label>
+          {{ form.price }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quantity Available</label>
+          {{ form.quantity }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Location / Farm Area</label>
+          {{ form.location }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Description (optional)</label>
+          {{ form.description }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Product Image (optional)</label>
+          {% if product.image %}<img src="{{ product.image.url }}" style="width:100px;border-radius:8px;margin-bottom:8px;display:block;">{% endif %}
+          {{ form.image }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;">
+          {{ form.is_available }}
+          <label class="form-label" style="margin:0;">Available for sale</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn btn-primary btn-lg">💾 Save Product</button>
+        <a href="{% url 'farmer_dashboard' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'core/base.html' %}
+{% block title %}Customer Dashboard — FarmConnect{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#1a4731,#2d7a4f);color:white;padding:2rem;">
+  <div class="container">
+    <h1 style="font-size:2rem;">🛒 Customer Dashboard</h1>
+    <p style="opacity:0.8;">Welcome, {{ user.full_name|default:user.username }}!</p>
+  </div>
+</div>
+
+<div class="page-content">
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem;">
+    <a href="{% url 'product_list' %}" class="btn btn-primary"><i class="fas fa-store"></i> Browse Products</a>
+    <a href="{% url 'view_cart' %}" class="btn btn-amber"><i class="fas fa-shopping-cart"></i> View Cart ({{ cart_items.count }})</a>
+    <a href="{% url 'my_orders' %}" class="btn btn-outline"><i class="fas fa-box"></i> My Orders</a>
+  </div>
+
+  <!-- Cart Summary -->
+  {% if cart_items %}
+  <div style="background:var(--amber-light);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;border-left:4px solid var(--amber);">
+    <h3 style="color:#92400e;margin-bottom:1rem;">🛒 Cart ({{ cart_items.count }} items — Total: ₹{{ cart_total }})</h3>
+    {% for item in cart_items %}
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.1);">
+      <span>{{ item.product.name }} × {{ item.quantity }}</span>
+      <span style="font-weight:600;">₹{{ item.subtotal }}</span>
+    </div>
+    {% endfor %}
+    <div style="margin-top:1rem;display:flex;gap:1rem;">
+      <a href="{% url 'place_order' %}" class="btn btn-primary">Place Order</a>
+      <a href="{% url 'view_cart' %}" class="btn btn-outline">Edit Cart</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Orders -->
+  <h2 class="section-title">📦 My Orders</h2>
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order #</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.id }}</strong></td>
+          <td>{{ order.created_at|date:"M d, Y" }}</td>
+          <td>{{ order.items.count }} item(s)</td>
+          <td><strong>₹{{ order.total_price }}</strong></td>
+          <td>
+            <span class="badge {% if order.status == 'delivered' %}badge-green{% elif order.status == 'shipped' %}badge-blue{% elif order.status == 'packed' %}badge-amber{% elif order.status == 'cancelled' %}badge-red{% else %}badge-gray{% endif %}">
+              {% if order.status == 'ordered' %}📋{% elif order.status == 'packed' %}📦{% elif order.status == 'shipped' %}🚚{% elif order.status == 'delivered' %}✅{% else %}❌{% endif %}
+              {{ order.get_status_display }}
+            </span>
+          </td>
+          <td><a href="{% url 'order_tracking' order.id %}" class="btn btn-sm btn-outline">Track</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-shopping-bag"></i>
+    <h3>No orders yet</h3>
+    <p>Start browsing and order fresh produce</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'core/base.html' %}
+{% block title %}Book Storage Room {{ room.room_number }} — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-content" style="max-width:700px;">
+  <a href="{% url 'storage_list' %}" style="color:var(--green-mid);text-decoration:none;">← Back to Storage</a>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.5rem;">
+    <div>
+      <div style="width:100%;height:220px;background:linear-gradient(135deg,{% if room.storage_type == 'ac' %}#dbeafe,#bfdbfe{% else %}#fef3c7,#fde68a{% endif %});border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:5rem;">
+        {% if room.storage_type == 'ac' %}❄️{% else %}🏪{% endif %}
+      </div>
+      <div style="background:white;border-radius:var(--radius);padding:1.5rem;margin-top:1rem;box-shadow:var(--shadow);">
+        <h3 style="margin-bottom:1rem;">Room {{ room.room_number }}</h3>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;">
+          <span>Type</span><span class="badge {% if room.storage_type == 'ac' %}badge-blue{% else %}badge-amber{% endif %}">{{ room.get_storage_type_display }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;">
+          <span>Capacity</span><strong>{{ room.capacity }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;">
+          <span>Price/Day</span><strong>₹{{ room.price_per_day }}</strong>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:1.5rem;align-self:start;">
+      <h3 style="margin-bottom:1.5rem;color:var(--green-dark);">📅 Book Storage</h3>
+      <form method="post" id="bookForm">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <input type="date" name="start_date" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date</label>
+          <input type="date" name="end_date" class="form-control" required>
+        </div>
+        <div id="costPreview" style="background:var(--green-pale);border-radius:8px;padding:12px;margin-bottom:1rem;display:none;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Duration</span><span id="daysCount">0 days</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:4px;">
+            <span>Total Cost</span><span style="color:var(--green-dark);">₹<span id="totalCost">0</span></span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">✅ Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+const pricePerDay = {{ room.price_per_day }};
+document.querySelectorAll('input[type=date]').forEach(inp => {
+  inp.addEventListener('change', () => {
+    const s = document.querySelector('[name=start_date]').value;
+    const e = document.querySelector('[name=end_date]').value;
+    if (s && e && new Date(e) > new Date(s)) {
+      const days = Math.round((new Date(e)-new Date(s))/(1000*60*60*24));
+      document.getElementById('daysCount').textContent = days + ' days';
+      document.getElementById('totalCost').textContent = (days * pricePerDay).toFixed(0);
+      document.getElementById('costPreview').style.display = 'block';
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% block title %}Agricultural Tools — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="flex justify-between items-center">
+      <div><h1>🚜 Agricultural Tools</h1><p>Rent or buy tools for your farm</p></div>
+      {% if user.is_authenticated and user.is_farmer %}
+        <a href="{% url 'add_tool' %}" class="btn btn-amber">+ Add Tool</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="page-content">
+  {% if tools %}
+  <div class="grid grid-3">
+    {% for tool in tools %}
+    <div class="card">
+      {% if tool.image %}
+        <img src="{{ tool.image.url }}" alt="{{ tool.name }}" class="card-img">
+      {% else %}
+        <div class="card-img-placeholder">
+          {% if tool.tool_type == 'tractor' %}🚜{% elif tool.tool_type == 'harvester' %}🌾{% elif tool.tool_type == 'sprayer' %}💧{% else %}⚙️{% endif %}
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <div class="flex justify-between items-center mb-1">
+          <span class="badge badge-amber">{{ tool.get_tool_type_display }}</span>
+          {% if tool.is_available %}<span class="badge badge-green">Available</span>{% else %}<span class="badge badge-red">Unavailable</span>{% endif %}
+        </div>
+        <h3 style="margin-bottom:1rem;">{{ tool.name }}</h3>
+        {% if tool.description %}<p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem;">{{ tool.description|truncatewords:12 }}</p>{% endif %}
+        <div style="background:var(--green-pale);border-radius:8px;padding:12px;margin-bottom:1rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="color:var(--text-muted);font-size:0.85rem;">Rental/Day</span>
+            <strong style="color:var(--green-dark);">₹{{ tool.rental_price_per_day }}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);font-size:0.85rem;">Buy Price</span>
+            <strong style="color:var(--earth);">₹{{ tool.purchase_price }}</strong>
+          </div>
+        </div>
+        {% if user.is_authenticated and user.is_farmer and tool.is_available %}
+          <a href="{% url 'rent_or_buy_tool' tool.pk %}" class="btn btn-primary" style="width:100%;justify-content:center;">Rent / Buy</a>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'login' %}" class="btn btn-outline" style="width:100%;justify-content:center;">Login to Rent</a>
+        {% elif not tool.is_available %}
+          <button class="btn" style="width:100%;justify-content:center;background:#f3f4f6;color:#9ca3af;cursor:not-allowed;" disabled>Not Available</button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-tractor"></i><h3>No tools listed yet</h3></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}Storage Rooms — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>🏭 Storage Rooms</h1><p>Secure storage for your harvested crops</p></div></div>
+<div class="page-content">
+  {% if rooms %}
+  <div class="grid grid-3">
+    {% for room in rooms %}
+    <div class="card">
+      <div class="card-img-placeholder" style="height:160px;font-size:3rem;">
+        {% if room.storage_type == 'ac' %}❄️{% else %}🏪{% endif %}
+      </div>
+      <div class="card-body">
+        <div class="flex justify-between items-center mb-1">
+          <span class="badge {% if room.storage_type == 'ac' %}badge-blue{% else %}badge-amber{% endif %}">{{ room.get_storage_type_display }}</span>
+          {% if room.is_available %}<span class="badge badge-green">Available</span>{% else %}<span class="badge badge-red">Booked</span>{% endif %}
+        </div>
+        <h3 style="margin-bottom:0.5rem;">Room {{ room.room_number }}</h3>
+        {% if room.description %}<p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:0.8rem;">{{ room.description }}</p>{% endif %}
+        <div style="background:var(--green-pale);border-radius:8px;padding:12px;margin-bottom:1rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Capacity</span>
+            <strong>{{ room.capacity }}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Price/Day</span>
+            <strong style="color:var(--green-dark);">₹{{ room.price_per_day }}</strong>
+          </div>
+        </div>
+        {% if user.is_authenticated and user.is_farmer and room.is_available %}
+          <a href="{% url 'book_storage' room.pk %}" class="btn btn-primary" style="width:100%;justify-content:center;">📅 Book Now</a>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'login' %}" class="btn btn-outline" style="width:100%;justify-content:center;">Login to Book</a>
+        {% elif not room.is_available %}
+          <button class="btn" style="width:100%;justify-content:center;background:#f3f4f6;color:#9ca3af;cursor:not-allowed;" disabled>Currently Booked</button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-warehouse"></i><h3>No storage rooms available</h3></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'core/base.html' %}
+{% block title %}Products — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>🌿 Fresh Marketplace</h1>
+    <p>Buy directly from local farmers — fresher, cheaper, better</p>
+  </div>
+</div>
+
+<div class="page-content">
+  <!-- Search & Filter -->
+  <div style="background:white;border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:2rem;">
+    <form method="get" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+      <div style="flex:1;min-width:200px;">
+        <label class="form-label">Search Products</label>
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="🔍 Search vegetables, fruits...">
+      </div>
+      <div style="min-width:180px;">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-control">
+          <option value="">All Categories</option>
+          {% for val, label in categories %}
+          <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'product_list' %}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  {% if products %}
+  <div class="grid grid-3">
+    {% for product in products %}
+    <div class="card">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img">
+      {% else %}
+        <div class="card-img-placeholder">
+          {% if product.category == 'vegetables' %}🥬{% elif product.category == 'fruits' %}🍎{% elif product.category == 'grains' %}🌾{% else %}🥗{% endif %}
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <div class="flex justify-between items-center mb-1">
+          <span class="badge badge-green">{{ product.get_category_display }}</span>
+          <span style="color:var(--text-muted);font-size:0.8rem;">{{ product.quantity }} {{ product.unit }} avail.</span>
+        </div>
+        <h3 style="margin-bottom:0.5rem;font-size:1.1rem;">{{ product.name }}</h3>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:0.5rem;">
+          👨‍🌾 {{ product.farmer.full_name|default:product.farmer.username }}<br>
+          📍 {{ product.location }}
+        </p>
+        {% if product.description %}
+          <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem;">{{ product.description|truncatewords:12 }}</p>
+        {% endif %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <span style="font-size:1.3rem;font-weight:700;color:var(--green-dark);">₹{{ product.price }}<span style="font-size:0.75rem;font-weight:400;color:var(--text-muted);">/{{ product.unit }}</span></span>
+          <div style="display:flex;gap:0.5rem;">
+            <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline">Details</a>
+            {% if user.is_authenticated and user.is_customer %}
+            <form method="post" action="{% url 'add_to_cart' product.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn btn-sm btn-primary">🛒 Add</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-leaf"></i>
+    <h3>No products found</h3>
+    <p>Try a different search or category</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">View All</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% block title %}My Storage Bookings — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>🏭 My Storage Bookings</h1></div></div>
+<div class="page-content">
+  {% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Room</th><th>Type</th><th>Start Date</th><th>End Date</th><th>Days</th><th>Total Cost</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for booking in bookings %}
+        <tr>
+          <td><strong>Room {{ booking.room.room_number }}</strong></td>
+          <td><span class="badge {% if booking.room.storage_type == 'ac' %}badge-blue{% else %}badge-amber{% endif %}">{{ booking.room.get_storage_type_display }}</span></td>
+          <td>{{ booking.start_date|date:"M d, Y" }}</td>
+          <td>{{ booking.end_date|date:"M d, Y" }}</td>
+          <td>{{ booking.days }} days</td>
+          <td><strong>₹{{ booking.total_cost }}</strong></td>
+          <td><span class="badge {% if booking.status == 'active' %}badge-green{% elif booking.status == 'completed' %}badge-blue{% else %}badge-red{% endif %}">{{ booking.get_status_display }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-warehouse"></i><h3>No storage bookings yet</h3><a href="{% url 'storage_list' %}" class="btn btn-primary mt-2">Browse Storage</a></div>
+  {% endif %}
+</div>
+{% endblock %}

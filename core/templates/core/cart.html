@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% block title %}Cart — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>🛒 Shopping Cart</h1></div></div>
+<div class="page-content">
+  {% if cart_items %}
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:2rem;">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody>
+          {% for item in cart_items %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                {% if item.product.image %}<img src="{{ item.product.image.url }}" style="width:50px;height:50px;border-radius:8px;object-fit:cover;">{% else %}<div style="width:50px;height:50px;border-radius:8px;background:var(--green-pale);display:flex;align-items:center;justify-content:center;">🥬</div>{% endif %}
+                <div><strong>{{ item.product.name }}</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">📍 {{ item.product.location }}</span></div>
+              </div>
+            </td>
+            <td>₹{{ item.product.price }}/{{ item.product.unit }}</td>
+            <td>{{ item.quantity }} {{ item.product.unit }}</td>
+            <td><strong>₹{{ item.subtotal }}</strong></td>
+            <td>
+              <form method="post" action="{% url 'remove_from_cart' item.pk %}">{% csrf_token %}
+                <button class="btn btn-sm btn-danger" type="submit">🗑️</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="card" style="padding:1.5rem;">
+        <h3 style="margin-bottom:1rem;color:var(--green-dark);">Order Summary</h3>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;">
+          <span>Subtotal</span><span>₹{{ cart_total }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;">
+          <span>Delivery</span><span style="color:var(--green-mid);">Free</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:1.2rem;font-weight:700;">
+          <span>Total</span><span style="color:var(--green-dark);">₹{{ cart_total }}</span>
+        </div>
+        <a href="{% url 'place_order' %}" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:1rem;">Proceed to Order</a>
+        <a href="{% url 'product_list' %}" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:0.5rem;">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-shopping-cart"></i><h3>Your cart is empty</h3>
+    <p>Browse products and add some fresh produce!</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary mt-2">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

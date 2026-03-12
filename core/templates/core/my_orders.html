@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% block title %}My Orders — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>📦 My Orders</h1></div></div>
+<div class="page-content">
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Total</th><th>Address</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.id }}</strong></td>
+          <td>{{ order.created_at|date:"M d, Y" }}</td>
+          <td>{{ order.items.count }}</td>
+          <td><strong>₹{{ order.total_price }}</strong></td>
+          <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ order.delivery_address }}</td>
+          <td><span class="badge {% if order.status == 'delivered' %}badge-green{% elif order.status == 'shipped' %}badge-blue{% elif order.status == 'packed' %}badge-amber{% elif order.status == 'cancelled' %}badge-red{% else %}badge-gray{% endif %}">{{ order.get_status_display }}</span></td>
+          <td><a href="{% url 'order_tracking' order.id %}" class="btn btn-sm btn-outline">Track</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-box"></i><h3>No orders yet</h3><a href="{% url 'product_list' %}" class="btn btn-primary mt-2">Browse Products</a></div>
+  {% endif %}
+</div>
+{% endblock %}

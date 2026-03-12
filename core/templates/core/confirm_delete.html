@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+{% block title %}Confirm Delete — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-content" style="max-width:500px;margin-top:3rem;">
+  <div class="card" style="padding:2.5rem;text-align:center;">
+    <div style="font-size:4rem;margin-bottom:1rem;">⚠️</div>
+    <h2 style="color:#991b1b;margin-bottom:0.5rem;">Delete {{ type }}</h2>
+    <p style="color:var(--text-muted);margin-bottom:2rem;">
+      Are you sure you want to delete <strong>"{{ object }}"</strong>? This action cannot be undone.
+    </p>
+    <form method="post" style="display:flex;gap:1rem;justify-content:center;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-lg">🗑️ Yes, Delete</button>
+      <a href="{% url 'farmer_dashboard' %}" class="btn btn-outline btn-lg">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

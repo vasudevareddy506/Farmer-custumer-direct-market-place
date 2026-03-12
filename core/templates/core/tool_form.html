@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+{% block title %}Add Tool — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-content" style="max-width:600px;">
+  <a href="{% url 'tool_list' %}" style="color:var(--green-mid);text-decoration:none;">← Back</a>
+  <div class="card" style="margin-top:1.5rem;padding:2rem;">
+    <h2 style="color:var(--green-dark);margin-bottom:1.5rem;">🚜 Add Agricultural Tool</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group"><label class="form-label">Tool Name</label>{{ form.name }}</div>
+      <div class="form-group"><label class="form-label">Tool Type</label>{{ form.tool_type }}</div>
+      <div class="form-group"><label class="form-label">Description</label>{{ form.description }}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group"><label class="form-label">Rental Price/Day (₹)</label>{{ form.rental_price_per_day }}</div>
+        <div class="form-group"><label class="form-label">Purchase Price (₹)</label>{{ form.purchase_price }}</div>
+      </div>
+      <div class="form-group"><label class="form-label">Tool Image</label>{{ form.image }}</div>
+      <div class="form-group" style="display:flex;align-items:center;gap:10px;">{{ form.is_available }}<label class="form-label" style="margin:0;">Available for rent/buy</label></div>
+      <button type="submit" class="btn btn-primary btn-lg">💾 Add Tool</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

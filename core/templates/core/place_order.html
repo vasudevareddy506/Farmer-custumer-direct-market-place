@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+{% block title %}Place Order — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-content" style="max-width:800px;">
+  <h2 style="color:var(--green-dark);margin-bottom:1.5rem;">📦 Place Order</h2>
+  <div style="display:grid;grid-template-columns:3fr 2fr;gap:2rem;">
+    <div class="card" style="padding:1.5rem;">
+      <h3 style="margin-bottom:1rem;">Delivery Details</h3>
+      <form method="post">{% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Delivery Address</label>
+          {{ form.delivery_address }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">✅ Confirm Order</button>
+      </form>
+    </div>
+    <div>
+      <div class="card" style="padding:1.5rem;">
+        <h3 style="margin-bottom:1rem;">Order Summary</h3>
+        {% for item in cart_items %}
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:0.9rem;">
+          <span>{{ item.product.name }} ×{{ item.quantity }}</span>
+          <span>₹{{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:space-between;padding:12px 0;font-size:1.1rem;font-weight:700;color:var(--green-dark);">
+          <span>Total</span><span>₹{{ cart_total }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

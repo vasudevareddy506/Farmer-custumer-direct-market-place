@@ -1,0 +1,80 @@
+{% extends 'core/base.html' %}
+{% block title %}Register — FarmConnect{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,var(--green-pale) 0%,var(--cream) 100%);">
+  <div style="width:100%;max-width:560px;">
+    <div class="card" style="padding:2.5rem;">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <div style="font-size:3rem;margin-bottom:1rem;">🌱</div>
+        <h2 style="font-size:1.8rem;color:var(--green-dark);">Join FarmConnect</h2>
+        <p style="color:var(--text-muted);margin-top:0.5rem;">Create your account to get started</p>
+      </div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="full_name" class="form-control" placeholder="Your full name" value="{{ form.full_name.value|default:'' }}" required>
+            {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="phone" class="form-control" placeholder="Phone number" value="{{ form.phone.value|default:'' }}" required>
+            {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" value="{{ form.email.value|default:'' }}" required>
+          {% if form.email.errors %}<div class="form-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="Choose a username" value="{{ form.username.value|default:'' }}" required>
+          {% if form.username.errors %}<div class="form-error">{{ form.username.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" name="password1" class="form-control" placeholder="Create password" required>
+            {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" name="password2" class="form-control" placeholder="Repeat password" required>
+            {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">I am a...</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem;">
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:2px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:all 0.2s;" id="farmer-label">
+              <input type="radio" name="role" value="farmer" style="display:none;" onchange="selectRole(this)">
+              <span style="font-size:1.5rem;">👨‍🌾</span>
+              <div><div style="font-weight:600;">Farmer</div><div style="font-size:0.8rem;color:var(--text-muted);">Sell products & rent tools</div></div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:2px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:all 0.2s;" id="customer-label">
+              <input type="radio" name="role" value="customer" style="display:none;" onchange="selectRole(this)">
+              <span style="font-size:1.5rem;">🛒</span>
+              <div><div style="font-weight:600;">Customer</div><div style="font-size:0.8rem;color:var(--text-muted);">Buy fresh produce</div></div>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+      </form>
+      <p style="text-align:center;margin-top:1.5rem;color:var(--text-muted);">
+        Already have an account? <a href="{% url 'login' %}" style="color:var(--green-mid);font-weight:600;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+<script>
+function selectRole(input) {
+  document.querySelectorAll('[id$="-label"]').forEach(l => l.style.borderColor = '#e5e7eb');
+  input.closest('label').style.borderColor = '#2d7a4f';
+  input.closest('label').style.background = '#e8f5ee';
+}
+</script>
+{% endblock %}

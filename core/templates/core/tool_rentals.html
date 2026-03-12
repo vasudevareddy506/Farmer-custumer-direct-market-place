@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% block title %}Tool Rental History — FarmConnect{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>🚜 My Tool Rentals</h1></div></div>
+<div class="page-content">
+  {% if rentals %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Type</th><th>Transaction</th><th>Start</th><th>End</th><th>Days</th><th>Cost</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for rental in rentals %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              {% if rental.tool.image %}<img src="{{ rental.tool.image.url }}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">{% else %}<div style="width:40px;height:40px;border-radius:8px;background:var(--amber-light);display:flex;align-items:center;justify-content:center;">🚜</div>{% endif %}
+              <strong>{{ rental.tool.name }}</strong>
+            </div>
+          </td>
+          <td><span class="badge badge-amber">{{ rental.tool.get_tool_type_display }}</span></td>
+          <td><span class="badge {% if rental.rental_type == 'buy' %}badge-purple{% else %}badge-blue{% endif %}">{{ rental.rental_type|capfirst }}</span></td>
+          <td>{{ rental.start_date|date:"M d, Y"|default:"—" }}</td>
+          <td>{{ rental.end_date|date:"M d, Y"|default:"—" }}</td>
+          <td>{{ rental.days|default:"—" }}</td>
+          <td><strong>₹{{ rental.total_cost }}</strong></td>
+          <td><span class="badge {% if rental.status == 'returned' %}badge-green{% elif rental.status == 'purchased' %}badge-purple{% else %}badge-blue{% endif %}">{{ rental.get_status_display }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-tractor"></i><h3>No tool rentals yet</h3><a href="{% url 'tool_list' %}" class="btn btn-primary mt-2">Browse Tools</a></div>
+  {% endif %}
+</div>
+{% endblock %}
